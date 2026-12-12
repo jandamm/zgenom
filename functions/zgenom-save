@@ -31,12 +31,10 @@ function zgenom-save() {
                       command stat -Lf "%m" 2>/dev/null $ZGEN_RESET_ON_CHANGE)"
         local shas="$(cksum ${ZGEN_RESET_ON_CHANGE})"
 
-        __zgenom_write "local ages shas"
-        __zgenom_write "read -rd '' ages <<AGES; read -rd '' shas <<SHAS"
-        __zgenom_write "$ages"
-        __zgenom_write "AGES"
-        __zgenom_write "$shas"
-        __zgenom_write "SHAS"
+        # Assigned rather than read from a heredoc: in zsh 5.9, `read -d` changes the terminal's
+        # mode even when its input is not the terminal, which re-echoes typeahead and stops a
+        # shell sourcing init.zsh in the background with SIGTTOU (fixed upstream, workers/51969).
+        __zgenom_write "local ages=${(q)ages} shas=${(q)shas}"
 
         __zgenom_write 'if [[ -n "$ZGEN_RESET_ON_CHANGE" \'
         __zgenom_write '   && "$(command stat -Lc "%Y" 2>/dev/null $ZGEN_RESET_ON_CHANGE || \'
